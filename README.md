@@ -6,7 +6,7 @@
 
 **A local sampler and beat sequencer with optional Codex-assisted editing.** Chop waveforms, play pads, move individual hits off the grid, preview a proposed arrangement and undo the whole edit in one step.
 
-## 先玩一轮
+## 先试一次
 
 启动后打开合成练习曲 *After Hours*。按数字键 **1–8** 试听，按 **A / S / D** 试打底鼓、军鼓、踩镲。点「做 Beat」播放两小节循环，选中军鼓，用方向键把它往后挪 18 毫秒。与原版来回比较，听一听同一个节奏为什么会变得更松。
 
@@ -65,7 +65,6 @@ python install_models.py
 - `assistant.py`、`assistant.js` 和 `arranger.js` 负责模型调用、预览和操作校验。可用 Node.js 运行 `node tests/arranger.cjs`。
 - `docs/` 为独立的 GitHub Pages 介绍页。试玩只合成声音，不连接本机服务。
 
-仓库未包含个人录音、分轨、工程数据、账号凭据或第三方模型权重。请使用自己有权处理和发布的素材。
 
 ### 相关项目
 
