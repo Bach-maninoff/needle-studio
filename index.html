@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Needle · 采样台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><svg width="37" height="30" viewBox="0 0 37 30"><path d="M2 17V13M8 22V8M14 28V2M20 22V8M26 25V5M32 18V12" stroke="currentColor" stroke-width="4"/></svg>NEEDLE</div><small class="sub">采样工作台</small><div class="spacer"></div><span id="status">本机运行</span><button id="assist" class="assist">✦ AI 编曲</button><button id="help" title="操作说明">?</button><button id="quit" title="关闭本地服务">退出</button><button id="open" class="action">＋ 导入音频</button><input id="file" type="file" accept="audio/*,.aiff,.aif,.wav,.flac,.m4a,.mp3,.ogg" hidden></header>
+<main>
+<section class="title"><div class="disc"><span></span></div><div class="name"><div><h1 id="title">准备素材…</h1><button aria-label="切换音频" id="choose">⌄</button></div><div class="meta" id="meta"></div></div>
+<div class="spacer"></div><div class="tools"><button id="mark" hidden>定位采样段</button><button id="split">分离六轨</button><button id="jump">做 Beat ↓</button><button id="midi">导出 MIDI</button><button class="action" id="wav">↓ 导出 WAV</button></div></section>
+<div id="notice" hidden></div>
+<section class="rack">
+<div class="transport">
+<button id="back" title="回到开头"><svg viewBox="0 0 20 20"><path d="M3 4h2v12H3zM16 4v12L6 10z"/></svg></button>
+<button id="play" title="播放 / 暂停  空格"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg></button>
+<button id="loop" class="on" title="循环选区 L"><svg viewBox="0 0 24 24"><path d="M18 3l3 3-3 3M3 11V9a3 3 0 0 1 3-3h14M6 21l-3-3 3-3M21 13v2a3 3 0 0 1-3 3H4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<output id="position">00:00.000</output><span class="muted" id="total"></span><div class="spacer"></div>
+<div class="cluster"><button id="down">−</button><b id="pitch">0 st</b><button id="up">＋</button></div><button id="rate" title="变速变调联动，点击重置">1.00×</button>
+<div class="bar"></div><span class="muted optional">缩放</span><button id="out">−</button><input id="zoom" aria-label="波形缩放" type="range" value="0" min="0" max="1000"><button id="in">＋</button><button id="fit" title="放大选区 F">聚焦</button><button id="all">全曲</button></div>
+<div class="overview"><div class="side" id="viewlabel">全曲导航</div><canvas id="nav"></canvas></div>
+<div id="work"><div id="strip"></div><div id="screen"><canvas id="wave"></canvas><div id="cursor"></div><div id="tip" hidden></div></div></div>
+<div class="selection"><span class="tag">选区</span><label>起点 <input id="a" aria-label="起点"></label><span class="muted">→</span><label>终点 <input id="b" aria-label="终点"></label><b id="dur"></b><button id="trim">仅看选区</button><div class="spacer"></div><label><input id="fade" type="checkbox" checked>淡化 5 ms</label><button id="padadd" class="tinted">＋ 存入切片</button></div>
+</section>
+<div class="panelhead"><h2>音符</h2><b id="focus"></b><span id="count"></span><div class="spacer"></div><span id="notehelp">点击音符试听 · 拖动框选</span><button id="expand">放大音符</button><button id="beep">单音试听</button><button id="padnotes">全部声部</button></div>
+<div class="roll"><canvas id="keys"></canvas><div id="noteswrap"><canvas id="notes"></canvas><div id="cursor2"></div></div></div>
+<div class="panelhead"><h2>切片</h2><span>按 1 – 8 试听 · Shift 点击替换 · 右键清除</span><div class="spacer"></div><button id="chop">将选区等分为 8 片</button></div><div id="pads"></div>
+<div class="panelhead" id="arranger"><h2>Beat 编排</h2><button id="assist2" class="assist">✦ AI</button><span id="saveState">自由时间轴</span><div class="spacer"></div>
+<button id="undo" title="撤销 ⌘Z">↶ 撤销</button><button id="redo" title="重做 ⇧⌘Z">↷</button><button id="resetbeat">恢复示例</button><button id="drumsonly">仅留鼓组</button><button id="clearbeat">清空节奏</button>
+<select id="bars" aria-label="导出循环次数"><option value="1">导出 1 遍</option><option value="2">导出 2 遍</option><option value="4">导出 4 遍</option><option value="8">导出 8 遍</option></select><button class="tinted" id="beatout">↓ 导出 Beat</button></div>
+<section class="rack sequencer">
+<div class="seqtools"><button class="action" id="beatplay">▶ 播放 Beat</button><button id="arm" title="按 1–8 录入切片，A / S / D 录入鼓组">● 录入</button>
+<label>BPM <input type="number" id="bpm" min="55" max="175"></label>
+<label>循环 <select id="loopBars" aria-label="循环小节"></select></label>
+<label>吸附 <select id="snap"><option value="0">自由</option><option value="1">1/4</option><option value="2">1/8</option><option value="3">1/8 三连</option><option value="4">1/16</option><option value="6">1/16 三连</option><option value="8">1/32</option><option value="16">1/64</option></select></label>
+<label title="只改变按十六分音符对齐的后半拍，自由落点保持原位">摇摆 <input id="swing" type="range" min="50" max="70"><b id="sw"></b></label>
+<label title="调整未手动拉伸的切片长度，手动拉伸的片段优先使用指定时长"><input type="checkbox" id="sync"> 跟速</label>
+<div class="spacer"></div><label>缩放 <input type="range" id="mag" min="1" max="16" value="1"><b id="magnify">1×</b></label></div>
+<div class="timeline"><div id="laneNames"></div><div id="trackScroll"><div id="grid"></div></div></div>
+<div id="editstrip">
+<div id="idleHint">选中片段后可修改起点、时长和力度，也可单独试听和导出。</div>
+<div id="inspector" hidden>
+<strong id="insName"></strong>
+<label>起点 <input id="when" type="number" min="0" step="1">ms</label>
+<label>时长 <input id="howlong" type="number" min="1" step="1">ms</label>
+<label>力度 <input id="force" type="number" min="1" max="150" step="1">%</label>
+<output id="tuning"></output>
+<select id="resizeTo" aria-label="快捷拉伸"><option value="">拉伸至…</option><option value="half">当前的 ½</option><option value="twice">当前的 2 倍</option><option value="1">1 拍</option><option value="2">2 拍</option><option value="4">1 小节</option><option value="8">2 小节</option><option value="end">循环末尾</option></select><button id="nativeDur" title="还原素材的原始时长">原速</button><button id="autoDur" title="恢复跟速及原切片的变调设置">自动</button>
+<button id="hearOne">▶ 独听</button><button id="saveOne">↓ 单片</button><button id="clone">复制</button><button id="erase">删除</button>
+</div></div>
+<div class="fineprint"><span>点击添加 · 拖动移位 · 拉右边缘变速 · ← → 微调 1 ms · 右键删除</span><div id="spacing" hidden><span>本轨间隔</span><button id="tight" title="固定本轨第一个落点，其他落点间距减半，音高不变">× ½</button><button id="loose" title="固定本轨第一个落点，其他落点间距加倍，音高不变">× 2</button></div><span id="clockText"></span></div></section>
+<dialog id="confirmbeat"><h2 id="conftext">清空节奏？</h2><p id="confhint"></p><button class="close">取消</button><button class="action" id="okbeat">确认</button></dialog>
+<footer><span>拖动波形截取 · 点击轨名独听 · 滚轮缩放 · 空格播放</span><span>NEEDLE &nbsp; / &nbsp; LOCAL AUDIO</span></footer>
+</main>
+<dialog id="library"><button class="close">×</button><h2>本地素材</h2><div id="list"></div></dialog>
+<dialog id="manual"><button class="close">×</button><h2>操作说明</h2><p>将音频拖入窗口，或点「导入音频」。本机处理，支持 FLAC、WAV、MP3、M4A、AIFF，单次最多 1 GB、30 分钟。项目保存在采样台目录内的 Projects 文件夹。</p>
+<p>点曲名旁的箭头切换素材。导入后点「分离六轨」，分离完成前可以先使用混音。六轨来自 Demucs，安静的声部也可能出现串音，钢琴和吉他识别不一定准确。</p>
+<p>在波形上拖动选择范围，拖动橙色边界微调，点击定位，双击全选。按 F 放大选区，按 L 循环，空格播放。点击顶部缩略图可移动视窗。起止时间可以直接输入秒数或分秒。</p>
+<p>点轨名或 S 独听，M 静音，多条轨可同时加入。音符图来自当前声部，示例显示 MIDI 原谱，导入曲目显示 Basic Pitch 估算的音高和时值。点击色块播放对应区间；开启「单音试听」可听标准音高。鼓轨不做音高推断。</p>
+<p>点「存入切片」记录选区、声部和变调。导出 WAV 使用当前可听声部，输出 24 bit。± 半音同时改变速度与音高；MIDI 按当前音符图导出原始音高，保留变速后的时值。关闭淡化适合连续循环。</p>
+<p>Beat 时间轴默认自由放置。在对应行点击空白添加，拖动色块移动，按住 Option 拖动复制，右键删除。按住 ⌘ 点击已有片段可叠加，点选后用上下键切换同轨片段。可选吸附网格，按住 Shift 临时关闭吸附。鼓组可用 A、S、D 试打，1–8 试弹切片。开启「录入」可录下落点。摇摆只作用于原有网格与吸附的十六分音符，保留自由落点。</p>
+<p>同一轨有多个落点时，「本轨间隔」以循环内第一个落点为基准，压紧或拉开间距，单片的音高与时长保持不变，片段可能重叠。点选色块后直接输入起点、时长（毫秒）和力度。左右键每次移动 1 毫秒，按住 Shift 移动 10 毫秒。拉右边缘会同时改变速度和音高，时长翻倍会降低一个八度。「拉伸至…」可让片段恰好占满指定拍数或对齐循环末尾。原速恢复原始录音时长，自动重新应用切片变调和跟速。选中后可单独试听或导出。双击色块试听，⌘Z 撤销，⇧⌘Z 重做。</p>
+<p>可单独编排 1–16 小节。超出循环尾部的余音会绕回开头，起点超出循环的事件会隐藏并保留，扩展循环即可找回。导出次数独立设置。工程会自动保存在当前素材下。</p><p>关闭所有采样台页面三分钟后本地服务会自动结束，也可以点退出。再次双击启动文件即可继续。</p></dialog>
+<dialog id="confirm"><h2>替换现有切片？</h2><p>当前 8 个位置会替换为选区的 8 个等长片段。</p><button class="close">取消</button><button class="action" id="replace">替换切片</button></dialog>
+<div id="toast" hidden></div><div id="drop" hidden>松开以导入音频</div>
+<dialog id="copilot">
+<button class="close" aria-label="关闭">×</button>
+<h2>✦ AI 编曲助手</h2><div id="aiInfo"></div>
+<textarea id="idea" maxlength="1200" placeholder="说说你的想法，比如「想要松一点的爵士鼓，军鼓比拍子晚 18 毫秒」" aria-label="编曲想法"></textarea>
+<div class="chips"><button data-idea="保留采样，重新编一套慵懒的 88 BPM Boom Bap 鼓组，底鼓有切分，踩镲强弱交替。">爵士嘻哈鼓组</button><button data-idea="把当前选中的落点拉长到原来的两倍。若没选中请告诉我怎么选。">选中片段降八度</button><button data-idea="想把这段采样贴合两小节，怎么做？只讲操作。">怎么对齐两小节？</button></div>
+<div class="askrow"><button id="newIdea">清空对话</button><div class="spacer"></div><small>⌘ Enter</small><button class="action" id="askAI">发送给 Codex ↗</button></div>
+<p class="privacy">提交时向 Codex 发送文字、最近两轮问答和编排参数，使用当前登录的额度。音频文件留在本机。</p>
+<div id="aiReply" role="status"></div><ul id="aiLog"></ul>
+<div id="aiActions" hidden><button id="auditionAI">▶ 试听方案</button><button class="action" id="applyAI">应用到时间轴</button></div>
+</dialog>
+<script src="app.js"></script><script src="arranger.js"></script><script src="assistant.js"></script></body></html>

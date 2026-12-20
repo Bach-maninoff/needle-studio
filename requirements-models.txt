@@ -1,0 +1,5 @@
+-r requirements.txt
+onnxruntime>=1.18,<1.24
+torch>=2.6,<3
+torchaudio>=2.6,<3
+demucs==4.0.1

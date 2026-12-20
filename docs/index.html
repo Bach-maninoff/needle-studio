@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEEDLE — 采样与 Beat 工作台</title>
+<meta name="description" content="从波形里切出一小段，敲成自己的节奏。NEEDLE 是一台运行在本机的采样器，支持分轨、音符识别、自由编排与 Codex 编曲建议。">
+<link rel="stylesheet" href="site.css"><link rel="icon" href="data:,">
+</head>
+<body>
+<header><a class="brand" href="./"><svg viewBox="0 0 36 32" width="34" height="31" aria-hidden="true"><path d="M3 12v8m6-13v18m6-23v28m6-22v16m6-19v22m6-15v8" stroke="currentColor" stroke-width="4"/></svg>NEEDLE</a><span class="edition">SAMPLE STUDIO &nbsp; / &nbsp; 01</span><a href="https://github.com/Bach-maninoff/needle-studio">GitHub ↗</a></header>
+<main>
+<section class="hero">
+<div class="intro"><p class="kicker"><i></i> LOCAL SAMPLER & SEQUENCER</p><h1>NEEDLE<span>.</span></h1>
+<h2>把一小段声音，<br>敲成自己的节奏。</h2><p class="lead">在波形里找到你喜欢的半秒钟，切下来，换个速度。给军鼓留一点延迟，再听听律动有什么不同。</p>
+<div class="links"><a class="primary" href="https://github.com/Bach-maninoff/needle-studio/archive/refs/heads/main.zip">下载源码 ↓</a><a href="https://github.com/Bach-maninoff/needle-studio#quick-start">本机安装 ↗</a></div></div>
+<div class="deck"><div class="dtop"><strong>AFTER HOURS</strong><small>合成试玩 · 08 PADS</small><span class="led"></span></div>
+<div class="screen"><div class="read"><span id="voice">CHOP &nbsp; 01—08</span><span id="bpmText">96 BPM</span></div><canvas id="scope" aria-label="合成旋律波形"></canvas>
+<div class="ticks">1.1<span>1.2</span><span>1.3</span><span>1.4</span></div></div>
+<div id="pads"></div>
+<div class="transport"><button id="play">▶ 播放循环</button><label>速度 <input type="range" min="65" max="135" value="96" id="bpm" aria-label="速度"></label></div>
+<div class="instructions" id="tip">按数字键 1–8 或点击打击垫，试弹这段旋律。</div>
+</div>
+</section>
+<section class="notes">
+<article><span>01 / CHOP</span><h3>找到那一声</h3><p>放大波形，独听低音或吉他。安装可选模型后，还能把估算出的旋律导出成 MIDI。</p></article>
+<article><span>02 / ARRANGE</span><h3>让节拍松一点</h3><p>关闭吸附，以毫秒微调落点。拉长一个切片，声音会随之降低。也可以只缩短间隔，让节奏更密。</p></article>
+<article><span>03 / ASSIST</span><h3>说出你的想法</h3><p>在本机版里试试「保留切片，把军鼓推迟 18 毫秒」。Codex 列出改动，你可以先试听，再决定要不要应用。</p></article>
+</section>
+</main>
+<footer><b>NEEDLE / Bach-maninoff</b><span>此页仅用浏览器合成声音。导入、分轨与 AI 编曲在本机版使用。</span></footer>
+<script src="play.js"></script>
+</body></html>
