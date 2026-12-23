@@ -6,7 +6,7 @@ header,footer,.brand,.links,.dtop,.read,.ticks,.transport,label{display:flex;ali
 header{height:82px;border-bottom:1px solid var(--ink);gap:24px}
 .brand{gap:8px;font:bold 22px Arial;letter-spacing:-1px}
 .brand svg{color:var(--orange)}
-header a:last-child{margin-left:auto}
+header .language{margin-left:auto;font-size:14px;border-bottom:1px solid var(--orange)}
 .edition,.kicker,.read,.dtop small,.ticks,article span,footer b{font:12px var(--mono);letter-spacing:.06em}
 .edition{opacity:.58;font-size:11px}
 .hero{display:grid;grid-template-columns:1fr 1.08fr;gap:6%;align-items:center;padding:clamp(58px,7vw,106px) 0}
@@ -34,3 +34,6 @@ label{font-size:13px;gap:8px}input{width:clamp(75px,10vw,154px);accent-color:#ff
 article span{color:#b34624;font-weight:600}h3{margin:10px 0 7px;font-size:22px}article p{margin:0;color:#54554f}
 footer{color:#66675e;font-size:12px;padding:23px 0;gap:14px;flex-wrap:wrap}
 @media(max-width:820px){body{width:90%;max-width:600px}header{height:66px}.edition{display:none}.hero,.notes{grid-template-columns:1fr;gap:32px}.hero{padding:44px 0}h1{font-size:clamp(54px,19vw,106px)}.deck{transform:none}canvas{height:94px}.dtop small{font-size:9px}.dtop{gap:5px}#pads button{height:50px}.kicker{font-size:10px}.notes{gap:26px}.lead{margin:17px 0}.links{gap:18px}}
+
+@media(max-width:480px){header{gap:14px;font-size:14px}.brand{font-size:18px;gap:5px}.brand svg{width:26px}header .language{font-size:13px}.links{gap:14px;font-size:13px}.primary{padding:11px 14px}}
+@media(max-width:380px){header{gap:10px}header a:last-child{font-size:12px}.dtop{gap:6px;font-size:13px}#play{padding:10px}.links{flex-wrap:wrap}.transport{gap:8px;flex-wrap:wrap}}

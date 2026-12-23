@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEEDLE — Sampler and Beat Sequencer</title>
+<meta name="description" content="Play eight pads in your browser or download NEEDLE to chop samples, separate stems, and build beats on your computer with optional help from Codex.">
+<link rel="alternate" hreflang="zh-CN" href="https://bach-maninoff.github.io/needle-studio/">
+<link rel="alternate" hreflang="en" href="https://bach-maninoff.github.io/needle-studio/en/">
+<link rel="stylesheet" href="../site.css"><link rel="icon" href="data:,">
+</head>
+<body>
+<header><a class="brand" href="./"><svg viewBox="0 0 36 32" width="34" height="31" aria-hidden="true"><path d="M3 12v8m6-13v18m6-23v28m6-22v16m6-19v22m6-15v8" stroke="currentColor" stroke-width="4"/></svg>NEEDLE</a><span class="edition">SAMPLE STUDIO &nbsp; / &nbsp; 01</span><a class="language" href="../" lang="zh-CN" hreflang="zh-CN">简体中文</a><a href="https://github.com/Bach-maninoff/needle-studio">GitHub ↗</a></header>
+<main>
+<section class="hero">
+<div class="intro"><p class="kicker"><i></i> LOCAL SAMPLER & SEQUENCER</p><h1>NEEDLE<span>.</span></h1>
+<h2>Find a sound.<br>Make it a beat.</h2><p class="lead">Loop half a second of a record. Chop it into slices and play them back in a new order. Then nudge the snare a little late and hear how the groove changes.</p>
+<div class="links"><a class="primary" href="https://github.com/Bach-maninoff/needle-studio/archive/refs/heads/main.zip">Download source ↓</a><a href="https://github.com/Bach-maninoff/needle-studio/blob/main/README.en.md#quick-start">Setup guide ↗</a></div></div>
+<div class="deck"><div class="dtop"><strong>AFTER HOURS</strong><small>SYNTH DEMO · 08 PADS</small><span class="led"></span></div>
+<div class="screen"><div class="read"><span id="voice">CHOP &nbsp; 01—08</span><span id="bpmText">96 BPM</span></div><canvas id="scope" aria-label="Waveform of the eight synthesized notes"></canvas>
+<div class="ticks">1.1<span>1.2</span><span>1.3</span><span>1.4</span></div></div>
+<div id="pads"></div>
+<div class="transport"><button id="play" data-stop="■ Stop loop">▶ Play loop</button><label>Tempo <input type="range" min="65" max="135" value="96" id="bpm" aria-label="Tempo"></label></div>
+<div class="instructions" id="tip">Press 1–8 or tap a pad to play a note.</div>
+</div>
+</section>
+<section class="notes">
+<article><span>01 / CHOP</span><h3>Isolate a sound</h3><p>Zoom in on the waveform. With the optional models, you can solo the bass or guitar and export the notes you see as MIDI.</p></article>
+<article><span>02 / ARRANGE</span><h3>Play with timing</h3><p>Move a hit by a millisecond. Stretch a slice to lower its pitch, or bring the hits closer together without changing the notes.</p></article>
+<article><span>03 / ASSIST</span><h3>Describe the groove</h3><p>Try “Keep my samples and move the snare 18 ms later.” Codex lists the edits so you can listen before you apply them.</p></article>
+</section>
+</main>
+<footer><b>NEEDLE / Bach-maninoff</b><span>This demo synthesizes sound in your browser. Install the studio to import tracks, separate stems, and use Codex.</span></footer>
+<script src="../play.js"></script>
+</body></html>

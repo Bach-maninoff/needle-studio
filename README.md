@@ -1,10 +1,10 @@
 # NEEDLE · 采样工作台
 
-[在线试弹 8 个切片](https://bach-maninoff.github.io/needle-studio/) · [下载源码](https://github.com/Bach-maninoff/needle-studio/archive/refs/heads/main.zip)
+**简体中文** · [English](README.en.md) · [在线试弹 8 个切片](https://bach-maninoff.github.io/needle-studio/) · [下载源码](https://github.com/Bach-maninoff/needle-studio/archive/refs/heads/main.zip)
 
 从一首歌里找出喜欢的半秒，变速、切片，再把它敲成自己的 Beat。NEEDLE 在本机运行，浏览器负责编辑和试听，Python 负责音频解码、分析与工程保存。
 
-**A local sampler and beat sequencer with optional Codex-assisted editing.** Chop waveforms, play pads, move individual hits off the grid, preview a proposed arrangement and undo the whole edit in one step.
+**NEEDLE is a sampler and beat sequencer that runs on your computer.** Chop a recording into playable slices, move drum hits off the grid, and audition edits suggested by Codex. [Read the English guide](README.en.md) · [Play the demo](https://bach-maninoff.github.io/needle-studio/en/)
 
 ## 先试一次
 

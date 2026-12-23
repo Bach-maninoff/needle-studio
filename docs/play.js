@@ -1,4 +1,5 @@
 const el=id=>document.getElementById(id)
+const playLabel=el('play').textContent,stopLabel=el('play').dataset.stop
 const pitches=[57,60,64,67,59,62,65,64],order=[0,2,1,3,4,6,7,5]
 let audio,clock,index=0,active=-1,bpm=96,frames=[],lit,live=new Set()
 function synth(n){
@@ -41,9 +42,9 @@ function step(){trigger(order[index++%8]);clock=setTimeout(step,30000/bpm)}
 function stop(){
  clearTimeout(clock);clock=null;index=0;active=-1;paint()
  for(const s of live)s.stop()
- el('play').textContent='▶ 播放循环';el('voice').textContent='CHOP  01—08'
+ el('play').textContent=playLabel;el('voice').textContent='CHOP  01—08'
 }
-el('play').onclick=()=>{if(clock)return stop();el('play').textContent='■ 停止循环';step()}
+el('play').onclick=()=>{if(clock)return stop();el('play').textContent=stopLabel;step()}
 el('bpm').oninput=e=>{bpm=+e.target.value;el('bpmText').textContent=bpm+' BPM'}
 window.onkeydown=e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&/^[1-8]$/.test(e.key))trigger(+e.key-1)}
 document.onvisibilitychange=()=>{if(document.hidden)stop()}
