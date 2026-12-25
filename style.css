@@ -85,3 +85,20 @@ button.assist:hover,.chips button:hover{background:#484064}
 #aiLog:empty{display:none}#aiLog{padding:10px 10px 10px 28px;max-height:154px;overflow:auto;font:12px/1.8 var(--mono);color:#cebee9;background:#19191f;border-radius:7px}
 #aiActions{justify-content:flex-end}
 @media(max-width:1030px){#saveState{display:none}#arranger{flex-wrap:wrap;height:auto;padding-block:8px}}
+
+/* Keep longer English controls and live status text readable on smaller displays. */
+#language{white-space:nowrap}
+header{height:auto;min-height:63px;flex-wrap:wrap;padding-block:8px}
+html[lang=en] .sequencer{--lane:148px}
+html[lang=en] .transport,html[lang=en] .selection,html[lang=en] .panelhead{flex-wrap:wrap}
+html[lang=en] .tools,html[lang=en] .tools button{flex-shrink:0;white-space:nowrap}
+html[lang=en] #inspector select{width:auto}
+html[lang=en] #pads small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1080px){
+ html[lang=en] .title{height:auto;min-height:94px;padding-block:13px;flex-wrap:wrap}
+ html[lang=en] .name{flex:1 0 65%}
+ html[lang=en] .tools{width:100%;justify-content:flex-end}
+ html[lang=en] #pads{grid-template-columns:repeat(4,1fr)}
+ html[lang=en] .track button.namebtn{font-size:12px}
+ html[lang=en]{--side:158px}
+}

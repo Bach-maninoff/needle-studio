@@ -1,12 +1,22 @@
 'use strict';
+const {tr,count}=NeedleI18n
+// Remember the source of live status labels so switching languages never
+// needs to reload the recording, reset the transport or change the undo stack.
+const liveLabels=new Map()
+function label(id,key,suffix=''){
+ liveLabels.set(id,[key,suffix])
+ const el=$(id)
+ el.textContent=tr(key)+suffix
+ if(id==='notice')el.hidden=!key
+}
 const $=s=>document.getElementById(s), clip=(x,a,b)=>Math.max(a,Math.min(b,x)), palette={mix:'#ff9760',guitar:'#a699ff',bass:'#6ed9c5',organ:'#8bb9ff',piano:'#8bb9ff',mallet:'#eed284',vocals:'#e7b5ff',other:'#ebc879',drums:'#f28e9a'};
 let P,rows=[],a=0,b=0,D=1,left=0,span=1,head=0,rate=1,st=0,loop=true,focus='guitar',aud=['mix'],pads=[],selPad=-1,showAll=false,toneOnly=false;
 let ac,playing=false,token=0,bank=new Map(),live=[],t0,origin,lim0,lim1,repeat,velocity,preview=false,docId=0,waiter,toastTimer,runTask=false;
 const colour=k=>palette[k]||'#ddc68c',row=k=>rows.find(r=>r.id===k),fmt=s=>{let i=Math.max(0,Math.round(s*1000));return String(Math.floor(i/60000)).padStart(2,'0')+':'+String(Math.floor(i/1000)%60).padStart(2,'0')+'.'+String(i%1000).padStart(3,'0')}, sec=v=>v.trim().split(':').reduce((x,y)=>x*60+Number(y),0), pitch=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
 const txt=(k,v)=>$(k).textContent=v,show=(k,msg)=>{txt(k,msg);$(k).hidden=!msg};
 function toast(msg){show('toast',msg);clearTimeout(toastTimer);toastTimer=setTimeout(()=>show('toast',''),3300)}
-function warn(e){console.error(e);toast(e.message||'请重试')}
-async function get(path,opt){let r=await fetch(path,opt);if(!r.ok)throw Error('本地服务无法连接，请重新启动采样台');let data=await r.json();if(data.error)throw Error(data.error);return data}
+function warn(e){console.error(e);toast(e.message||tr('请重试'))}
+async function get(path,opt){let r=await fetch(path,opt);if(!r.ok)throw Error(tr('本地服务无法连接，请重新启动采样台'));let data=await r.json();if(data.error)throw Error(tr(data.error));return data}
 const post=(key,body,raw=false)=>get(key,{method:'POST',headers:{'X-Needle':'1'},body:raw?body:JSON.stringify(body)});
 function dataPath(k,ext){return 'data?id='+P.id+'&k='+k+'&ext='+ext}
 function initAudio(){if(!ac)ac=new AudioContext({sampleRate:rows[0]?.sampleRate||44100});if(ac.state==='suspended')ac.resume();return ac}
@@ -25,10 +35,10 @@ function stop(keep=true){
  token++; for(let source of live){try{source.stop()}catch{}}live=[];playing=false;preview=false;playIcon();cursor()
 }
 async function play(from=head,end=b,ids=aud,cycle=loop,short=false){
- if(!rows.length||!ids.length){toast('请先选择声部');return}
+ if(!rows.length||!ids.length){toast(tr('请先选择声部'));return}
  stopBeat();stop(false);let seq=token;initAudio();if(!short&&(from<a||from>=b-.002))from=a;
  if(end<=from)return
- head=from;cursor();let slow=setTimeout(()=>{if(seq===token)txt('status','正在解码…')},200)
+ head=from;cursor();let slow=setTimeout(()=>{if(seq===token)label('status','正在解码…')},200)
  try{
  let trim=0,arrays;
  if(D>60 && end-(short?from:a)<90){
@@ -42,7 +52,7 @@ async function play(from=head,end=b,ids=aud,cycle=loop,short=false){
  if(cycle)s.start(t0,from-trim);else s.start(t0,from-trim,end-from);live.push(s)
  }
  playing=true;playIcon();animate(seq)
- }catch(e){warn(e)}finally{clearTimeout(slow);if(!runTask)txt('status','本机运行')}
+ }catch(e){warn(e)}finally{clearTimeout(slow);if(!runTask)label('status','本机运行')}
 }
 function cursor(){
  let x=now();txt('position',fmt(x));for(let id of ['cursor','cursor2']){$(id).style.left=(x-left)/span*100+'%';$(id).hidden=x<left||x>left+span}
@@ -58,7 +68,7 @@ function onAud(k,act='solo'){
  if(k==='mix'){aud=['mix'];focus=k}
  else if(act==='mute'){
   let z=aud.includes('mix')?tracks:[...aud];
-  aud=z.includes(k)?z.filter(i=>i!==k):[...z,k];if(!aud.length){aud=[k];toast('至少保留一个声部，按空格暂停')}focus=aud[0]
+  aud=z.includes(k)?z.filter(i=>i!==k):[...z,k];if(!aud.length){aud=[k];toast(tr('至少保留一个声部，按空格暂停'))}focus=aud[0]
  }else{
   aud=aud.length===1&&aud[0]===k?['mix']:[k];focus=aud[0]
  }
@@ -83,7 +93,7 @@ button('out',()=>zoomBy(1.8));button('in',()=>zoomBy(.55))
 button('fit',()=>setView(a,b-a));button('trim',()=>setView(a,b-a));button('all',()=>{stop();choose(0,D);setView(0,D)})
 $('zoom').oninput=e=>zoomBy(D/Math.max(1,D/.1)**(e.target.value/1000)/span)
 for(let k of ['a','b']){
- $(k).onchange=()=>{stop();let x=sec($('a').value),y=sec($('b').value);if(x>=0&&y>x&&y<=D+.001){choose(x,y);if(a<left||b>left+span)setView(a,Math.max(span,b-a))}else{toast('请核对起止时间');sync()}draw()}
+ $(k).onchange=()=>{stop();let x=sec($('a').value),y=sec($('b').value);if(x>=0&&y>x&&y<=D+.001){choose(x,y);if(a<left||b>left+span)setView(a,Math.max(span,b-a))}else{toast(tr('请核对起止时间'));sync()}draw()}
  $(k).onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 }
 let heights=[],boxes=[],low=40,high=78,step=1;
@@ -115,11 +125,11 @@ function peaks(g,r,w,y,h,from,width,col,scale=1){
  }
 }
 function strip(){
- let box=$('strip');box.replaceChildren();let ruler=document.createElement('div');ruler.className='rulerlabel';ruler.style.height='24px';ruler.textContent='TIME  /  秒';box.append(ruler)
+ let box=$('strip');box.replaceChildren();let ruler=document.createElement('div');ruler.className='rulerlabel';ruler.style.height='24px';ruler.textContent=tr('TIME  /  秒');box.append(ruler)
  rows.forEach((r,i)=>{
  let k=r.id,el=document.createElement('div');
  el.className='track'+(focus===k?' current':'')+(!aud.includes('mix')&&!aud.includes(k)?' dim':'');el.style.height=heights[i]+'px';el.style.setProperty('--t',colour(k));
- el.innerHTML='<i></i><button class="namebtn"></button>'+(i?'<button title="独听" class="'+(aud.length===1&&aud[0]===k?'sel':'')+'">S</button><button title="静音 / 恢复" class="'+(!aud.includes(k)&&!aud.includes('mix')?'mutedbtn':'')+'">M</button>':'<button title="回到总混音" class="'+(aud[0]==='mix'?'sel':'')+'">↺</button>')
+ el.innerHTML='<i></i><button class="namebtn"></button>'+(i?'<button title="'+tr('独听')+'" class="'+(aud.length===1&&aud[0]===k?'sel':'')+'">S</button><button title="'+tr('静音 / 恢复')+'" class="'+(!aud.includes(k)&&!aud.includes('mix')?'mutedbtn':'')+'">M</button>':'<button title="'+tr('回到总混音')+'" class="'+(aud[0]==='mix'?'sel':'')+'">↺</button>')
  el.querySelector('button').textContent=r.label;el.onclick=e=>onAud(k,i&&e.target===el.lastChild?'mute':'solo');box.append(el)
  })
 }
@@ -195,8 +205,8 @@ function drawNotes(){
   boxes.push({x,y,w:W0,start,end,n,k})
  }
  section(g,w,h)
- if(!ns.length){g.fillStyle='#ccc';g.textAlign='center';g.fillText(isDrums?'鼓轨以波形为准，点击其他轨查看音高':'当前范围没有识别到音符',w/2,h/2)}
- txt('focus',showAll?'各声部':row(focus)?.label);$('focus').style.color=showAll?'#ccc':colour(focus);txt('count',ns.length+' 音符 · '+(P.kind==='demo'?'MIDI 乐谱':'AI 估算'))
+ if(!ns.length){g.fillStyle='#ccc';g.textAlign='center';g.fillText(isDrums?tr('鼓轨以波形为准，点击其他轨查看音高'):tr('当前范围没有识别到音符'),w/2,h/2)}
+ txt('focus',showAll?tr('各声部'):row(focus)?.label);$('focus').style.color=showAll?'#ccc':colour(focus);txt('count',count(ns.length,'音符','note')+' · '+(P.kind==='demo'?tr('MIDI 乐谱'):tr('AI 估算')))
  $('padnotes').classList.toggle('on',showAll);$('beep').classList.toggle('on',toneOnly)
 }
 function draw(){
@@ -224,7 +234,7 @@ for(let id of ['wave','notes']){
  if(!drag){
   let z=hit(e),edge=Math.min(Math.abs(t-a),Math.abs(t-b))*el.clientWidth/span<8;
   el.style.cursor=z?'pointer':edge?'ew-resize':'crosshair'
-  if(id==='notes')txt('notehelp',z?pitch(z.n)+' · '+(440*2**((z.n-69)/12)).toFixed(1)+' Hz · '+(z.end-z.start).toFixed(3)+' s · '+row(z.k).label:'点击音符试听 · 拖动框选')
+  if(id==='notes')txt('notehelp',z?pitch(z.n)+' · '+(440*2**((z.n-69)/12)).toFixed(1)+' Hz · '+(z.end-z.start).toFixed(3)+' s · '+row(z.k).label:tr('点击音符试听 · 拖动框选'))
   else if(rows.length){let r=el.getBoundingClientRect();$('tip').style.left=clip(e.clientX-r.left+10,0,r.width-78)+'px';$('tip').style.top=Math.max(0,e.clientY-r.top-25)+'px';show('tip',fmt(t))}
   return
  }
@@ -233,7 +243,7 @@ for(let id of ['wave','notes']){
   drag.move=true;choose(drag.other,t);drawWave();drawNotes()
  }
  }
- el.onpointerleave=()=>{show('tip','');if(id==='notes')txt('notehelp','点击音符试听 · 拖动框选')}
+ el.onpointerleave=()=>{show('tip','');if(id==='notes')txt('notehelp',tr('点击音符试听 · 拖动框选'))}
  el.onpointerup=e=>{
   if(!drag)return;
   let z=drag;drag=null
@@ -262,7 +272,7 @@ function savePads(){chosen=null;kit.clear();drawPads();if(pattern){grid();change
 function snapshot(x=a,y=b){return {a:x,b:y,ids:[...aud],st,focus}}
 function slot(i,overwrite=false){
  let q=pads[i]
- if(!q||overwrite){selPad=i;pads[i]=snapshot();savePads();toast('已存至切片 '+(i+1));return}
+ if(!q||overwrite){selPad=i;pads[i]=snapshot();savePads();toast(tr('已存至切片 ')+(i+1));return}
  if(beatPlaying){hit(i);return}
  stop();setRate(q.st);choose(q.a,q.b);aud=[...q.ids];focus=q.focus;showAll=false;selPad=i
  if(a<left||b>left+span)setView(a,Math.max(span,b-a));draw();play(a,b,aud,false,true)
@@ -272,14 +282,14 @@ function drawPads(){
  pads.forEach((p,i)=>{
   let el=document.createElement('button');el.className=p?'filled':'';
   el.style.borderColor=i===selPad?'#ff945d':''
-  el.innerHTML='0'+(i+1)+' <i>'+(p?'▶':'＋')+'</i><small>'+(p?fmt(p.a).slice(1,-1)+' · '+(p.ids.length===1?row(p.ids[0])?.label:'混合'):'空切片')+'</small>'
-  el.title=p?fmt(p.a)+' – '+fmt(p.b)+' · '+p.ids.map(k=>row(k)?.label).join(' + '):'将选区存入此位置'
+  el.innerHTML='0'+(i+1)+' <i>'+(p?'▶':'＋')+'</i><small>'+(p?fmt(p.a).slice(1,-1)+' · '+(p.ids.length===1?row(p.ids[0])?.label:tr('混合')):tr('空切片'))+'</small>'
+  el.title=p?fmt(p.a)+' – '+fmt(p.b)+' · '+p.ids.map(k=>row(k)?.label).join(' + '):tr('将选区存入此位置')
   el.onclick=e=>slot(i,e.shiftKey);el.oncontextmenu=e=>{e.preventDefault();pads[i]=null;pattern.rows[i+3]=[];savePads()}
   $('pads').append(el)
  })
 }
-button('padadd',()=>{let i=pads.indexOf(null);if(i>=0)slot(i);else toast('按住 Shift 点击任意切片，即可替换它')})
-function chop(){if(b-a<.08)return toast('请至少选择 80 毫秒');selPad=-1;pads=Array.from({length:8},(_,i)=>snapshot(a+i*(b-a)/8,a+(i+1)*(b-a)/8));savePads()}
+button('padadd',()=>{let i=pads.indexOf(null);if(i>=0)slot(i);else toast(tr('按住 Shift 点击任意切片，即可替换它'))})
+function chop(){if(b-a<.08)return toast(tr('请至少选择 80 毫秒'));selPad=-1;pads=Array.from({length:8},(_,i)=>snapshot(a+i*(b-a)/8,a+(i+1)*(b-a)/8));savePads()}
 button('chop',()=>pads.some(Boolean)?$('confirm').showModal():chop())
 button('replace',()=>{$('confirm').close();chop()})
 function saveBlob(blob,name){
@@ -293,22 +303,25 @@ async function output(midi){
  let el=$(midi?'midi':'wav');el.disabled=true
  try{
  let r=await fetch('export',{method:'POST',headers:{'X-Needle':'1'},body:JSON.stringify(body)})
- if(!r.ok)throw Error('导出失败')
- if(r.headers.get('content-type').includes('json'))throw Error((await r.json()).error)
- saveBlob(await r.blob(),name);toast('已生成 '+(midi?'MIDI':'24-bit WAV')+' · '+((b-a)/rate).toFixed(3)+' s')
+ if(!r.ok)throw Error(tr('导出失败'))
+ if(r.headers.get('content-type').includes('json'))throw Error(tr((await r.json()).error))
+ saveBlob(await r.blob(),name);toast(tr('已生成 ')+(midi?'MIDI':'24-bit WAV')+' · '+((b-a)/rate).toFixed(3)+' s')
  }catch(e){warn(e)}finally{el.disabled=false}
 }
 button('wav',()=>output(false));button('midi',()=>output(true))
-function busy(s){
- runTask=!!s;txt('status',s||'本机运行');$('split').disabled=!!s;$('open').disabled=!!s
+function showMeta(d){
+  txt('meta',tr(d.artist)+'   ·   '+(d.bpm?d.bpm+' BPM'+(d.kind==='demo'?'':tr(' 估计'))+'   ·   ':'')+(rows[0].sampleRate/1000)+' kHz   ·   '+(rows.length>1?count(rows.length-1,'轨','stem'):tr('立体声')))
+}
+function busy(s,suffix=''){
+ runTask=!!s;label('status',s||'本机运行',suffix);$('split').disabled=!!s;$('open').disabled=!!s
 }
 async function load(id,keep=false){
  let stamp=++docId;clearTimeout(waiter);if(!keep){stop();stopBeat();busy('准备波形…')}
  try{
  await writes;let d=await get('project?id='+id);if(stamp!==docId)return;
  let stt=d.state,done=stt.stage==='ready'||stt.stage==='error';
- if(stt.stage==='error')show('notice',stt.error)
- else show('notice',done?'':stt.stage+' · '+stt.pct+'%')
+ if(stt.stage==='error')label('notice',stt.error)
+ else label('notice',done?'':stt.stage,done?'':' · '+stt.pct+'%')
  if(d.tracks?.length&&(!keep||P?.id!==id||rows.length!==d.tracks.length||done)){
   let same=keep&&P?.id===id;P=d
   if(!same)bank.clear()
@@ -316,7 +329,7 @@ async function load(id,keep=false){
    let k=r.id;
    let pk=new Int16Array(await (await fetch(dataPath(k,'pk'))).arrayBuffer())
    let peak=0;for(let x of pk)peak=Math.max(peak,Math.abs(x))
-   return {...r,pk,peak,notes:await get(dataPath(k,'json'))}
+   return {...r,get label(){return tr(r.label)},pk,peak,notes:await get(dataPath(k,'json'))}
   }))
   if(stamp!==docId)return
   rows=incoming;D=rows[0].duration;
@@ -330,26 +343,26 @@ async function load(id,keep=false){
    setupBeat(d)
   }
   txt('title',d.title);$('title').title=d.title;txt('total',fmt(D))
-  txt('meta',d.artist+'   ·   '+(d.bpm?d.bpm+' BPM'+(d.kind==='demo'?'':' 估计')+'   ·   ':'')+(rows[0].sampleRate/1000)+' kHz   ·   '+(rows.length>1?(rows.length-1)+' 轨':'立体声'))
+  showMeta(d)
   $('split').hidden=d.kind==='demo'||rows.length>1&&stt.stage!=='error'
   draw()
  }
- if(!done){busy(stt.stage+' '+stt.pct+'%');waiter=setTimeout(()=>load(id,true),1600)}else busy('')
+ if(!done){busy(stt.stage,' '+stt.pct+'%');waiter=setTimeout(()=>load(id,true),1600)}else busy('')
  }catch(e){busy('');warn(e)}
 }
 async function library(){
  let data=await get('library');$('list').replaceChildren()
  for(let d of data){
-  let el=document.createElement('button');el.textContent=d.title+'   ·   '+d.artist;el.onclick=()=>{$('library').close();load(d.id)};$('list').append(el)
+  let el=document.createElement('button');el.textContent=d.title+'   ·   '+tr(d.artist);el.onclick=()=>{$('library').close();load(d.id)};$('list').append(el)
  }
  $('library').showModal()
 }
 async function upload(f){
  if(!f||runTask)return
- if(f.size>1024**3)return toast('单个文件不能超过 1 GB')
- stop();busy('导入中…');show('notice','正在本机读取 '+f.name)
+ if(f.size>1024**3)return toast(tr('单个文件不能超过 1 GB'))
+ stop();busy('导入中…');label('notice','正在本机读取 ',f.name)
  try{let r=await post('import?name='+encodeURIComponent(f.name),f,true);await load(r.id)}
- catch(e){busy('');show('notice',e.message)}
+ catch(e){busy('');label('notice',e.message)}
 }
 button('open',()=>$('file').click());$('file').onchange=e=>{upload(e.target.files[0]);e.target.value=''}
 button('split',async()=>{if(!P||runTask)return;stop();busy('分析中');try{let id=P.id;await post('separate',{id});await load(id,true)}catch(e){busy('');warn(e)}})
@@ -368,10 +381,10 @@ window.onkeydown=e=>{
 }
 button('expand',()=>{
  let active=document.querySelector('.roll').classList.toggle('expanded')
- txt('expand',active?'收起':'放大音符');drawNotes()
+ label('expand',active?'收起':'放大音符');drawNotes()
 })
-const heartbeat=setInterval(()=>get('ping').catch(()=>txt('status','服务已停止')),25000)
-button('quit',async()=>{try{await writes;await post('quit',{});stopBeat();stop();clearInterval(heartbeat);document.querySelector('main').innerHTML='<h2 style="margin:60px 0">采样台已退出，可关闭本页。</h2>';document.querySelector('header').remove();window.onkeydown=null;window.onresize=null}catch(e){warn(e)}})
+const heartbeat=setInterval(()=>get('ping').catch(()=>label('status','服务已停止')),25000)
+button('quit',async()=>{try{await writes;await post('quit',{});stopBeat();stop();clearInterval(heartbeat);document.querySelector('main').innerHTML='<h2 style="margin:60px 0">'+tr('采样台已退出，可关闭本页。')+'</h2>';document.querySelector('header').remove();window.onkeydown=null;window.onresize=null}catch(e){warn(e)}})
 window.onresize=()=>{draw();if(pattern&&!dragEvent)grid()}
 get('library').then(arr=>load(arr.find(d=>d.kind==='import')?.id||arr[0]?.id||'replay')).catch(warn)
 
@@ -379,8 +392,8 @@ get('library').then(arr=>load(arr.find(d=>d.kind==='import')?.id||arr[0]?.id||'r
 let pattern=null,beatPlaying=false,beatSource=null,beatToken=0,beatTimer,beatStart=0,replaceBeat=false
 async function binary(path,args){
  let r=await fetch(path,{method:'POST',headers:{'X-Needle':'1'},body:JSON.stringify(args)})
- if(!r.ok)throw Error('渲染失败，请重试')
- if(r.headers.get('content-type').includes('json'))throw Error((await r.json()).error)
+ if(!r.ok)throw Error(tr('渲染失败，请重试'))
+ if(r.headers.get('content-type').includes('json'))throw Error(tr((await r.json()).error))
  return r
 }
 function blank(){
@@ -390,7 +403,8 @@ function blank(){
 // In v2 each row is a list of [quarter-note position, velocity %, manual seconds, follow swing].
 let chosen=null, historyBack=[],historyForward=[],previous='',dragEvent=null
 let writes=Promise.resolve(),kit=new Map(),hands=new Set(),record=false,saveNo=0
-const names=['底鼓','军鼓','踩镲',...Array.from({length:8},(_,i)=>'切片 0'+(i+1))]
+const laneNames=()=>[tr('底鼓'),tr('军鼓'),tr('踩镲'),...Array.from({length:8},(_,i)=>tr('切片 0')+(i+1))]
+let names=laneNames()
 const colors=['#ff985e','#ef89a4','#e1c272','#ad99ff','#7ac9f5','#6cd6bf','#f1be80','#cb97f5','#7ac9f5','#6cd6bf','#f1be80']
 const measure=()=>pattern.bars*4, unit=()=>60/pattern.bpm, period=()=>measure()*unit()
 const missing=r=>r>=3&&!pads[r-3]
@@ -419,13 +433,17 @@ function controls(){
  $('swing').value=pattern.swing;txt('sw',pattern.swing+'%')
  $('undo').disabled=!historyBack.length;$('redo').disabled=!historyForward.length
 }
-for(let i=1;i<=16;i++)$('loopBars').add(new Option(i+' 小节',i))
+function barOptions(){
+ $('loopBars').replaceChildren()
+ for(let i=1;i<=16;i++)$('loopBars').add(new Option(count(i,'小节','bar'),i))
+}
+barOptions()
 function setupBeat(d){
  kit.clear();chosen=null;dragEvent=null
  pattern=upgrade(d.pattern);previous=state();historyBack=[];historyForward=[]
- $('resetbeat').textContent=d.defaults?'恢复示例':'基础鼓组'
+ label('resetbeat',d.defaults?'恢复示例':'基础鼓组')
  $('mag').value=1;$('trackScroll').scrollLeft=0;txt('magnify','1×')
- txt('saveState','自由时间轴');controls();grid()
+ label('saveState','自由时间轴');controls();grid()
 }
 function restoreState(str){
  let s=JSON.parse(str);pads=s.pads;pattern=s.pattern;chosen=null
@@ -436,16 +454,16 @@ function changed(remember=true){
  let str=state();if(str===previous)return
  let body=JSON.stringify({id:P.id,pattern,pads})
  if(body.length>63500){
-  restoreState(previous);toast('当前编排已达容量上限，已还原本次修改');return
+  restoreState(previous);toast(tr('当前编排已达容量上限，已还原本次修改'));return
  }
  if(remember){historyBack.push(previous);if(historyBack.length>100)historyBack.shift();historyForward=[]}
  previous=str
  $('undo').disabled=!historyBack.length;$('redo').disabled=!historyForward.length
  let nr=++saveNo,id=P.id
- txt('saveState','保存中…')
+ label('saveState','保存中…')
  writes=writes.then(()=>post('session',body,true)).then(()=>{
-  if(saveNo===nr&&id===P.id)txt('saveState','已自动保存')
- }).catch(e=>{if(id===P.id)txt('saveState','保存失败');warn(e)})
+  if(saveNo===nr&&id===P.id)label('saveState','已自动保存')
+ }).catch(e=>{if(id===P.id)label('saveState','保存失败');warn(e)})
  clearTimeout(beatTimer)
  if(beatPlaying)beatTimer=setTimeout(()=>startBeat(true),90)
 }
@@ -475,7 +493,7 @@ function inspect(){
  $('inspector').hidden=!chosen;$('idleHint').hidden=!!chosen
  let hidden=pattern.rows.flat().filter(e=>at(e)>=measure()).length
  let tail=pattern.rows.some((list,r)=>!missing(r)&&list.some(e=>at(e)<measure()&&at(e)*unit()+duration(r,e)>period()+.0001))
- txt('clockText',(hidden?hidden+' 个落点在循环外 · ':'')+(tail?'尾音回绕 · ':'')+pattern.bars+' 小节 / '+period().toFixed(3)+' s')
+ txt('clockText',(hidden?count(hidden,'个落点','hit')+tr('在循环外 · '):'')+(tail?tr('尾音回绕 · '):'')+count(pattern.bars,'小节','bar')+' / '+period().toFixed(3)+' s')
  $('spacing').hidden=!chosen
  if(!chosen)return
  $('tight').disabled=$('loose').disabled=pattern.rows[chosen.r].filter(e=>at(e)<measure()).length<2
@@ -502,7 +520,7 @@ $('resizeTo').onchange=()=>{
   let d=duration(r,e)
   let next=v==='half'?d/2:v==='twice'?2*d:v==='end'?period()-at(e)*unit():unit()*Number(v)
   e[2]=spanLimit(r,next)
-  if(Math.abs(next-e[2])>.0001)toast('已到拉伸范围边界')
+  if(Math.abs(next-e[2])>.0001)toast(tr('已到拉伸范围边界'))
  })
 }
 button('nativeDur',()=>modify((r,e)=>e[2]=clean(rawDuration(r))))
@@ -515,7 +533,7 @@ function spacing(factor){
  let start=Math.min(...list.map(at))
  let times=list.map(e=>start+(at(e)-start)*factor)
  if(Math.max(...times)>=measure()){
-  toast('加倍后会超出循环，请先增加循环小节数');return
+  toast(tr('加倍后会超出循环，请先增加循环小节数'));return
  }
  list.forEach((e,i)=>setAt(e,times[i],true))
  grid();changed()
@@ -543,7 +561,7 @@ function miniature(el,r){
  let q=pads[r-3],rr=row(q.ids[0]);if(!rr)return
  let c=addEl(el,'','canvas');c.width=640;c.height=54
  peaks(c.getContext('2d'),rr,c.width,0,c.height,q.a,q.b-q.a,colors[r],1.4)
- addEl(el,'edge','i').title='向右拉长降调 · 向左缩短升调'
+ addEl(el,'edge','i').title=tr('向右拉长降调 · 向左缩短升调')
 }
 function grid(){
  if(!pattern)return
@@ -554,7 +572,7 @@ function grid(){
  let pixels=lanes.clientWidth/n,step=pattern.snap||4
  lanes.style.setProperty('--bar',400/n+'%');lanes.style.setProperty('--beat',100/n+'%')
  lanes.style.setProperty('--unit',100/n/step+'%')
- addEl(labels,'ln').textContent='小节  /  拍'
+ addEl(labels,'ln').textContent=tr('小节  /  拍')
  let ruler=addEl(lanes,'ruler')
  for(let i=0;i<n;i++){
   if(i%4&&pixels<40)continue
@@ -564,11 +582,11 @@ function grid(){
   let ln=addEl(labels,'ln'+(missing(r)?' off':'')),lane=addEl(lanes,'lane'+(missing(r)?' off':''))
   lane.dataset.row=r;lane.style.setProperty('--c',colors[r]);ln.style.setProperty('--c',colors[r])
   let name=addEl(ln,'','button')
-  name.textContent=names[r]+(r<3?'  '+'ASD'[r]:'');name.title='试听 '+names[r];name.disabled=missing(r)
+  name.textContent=names[r]+(r<3?'  '+'ASD'[r]:'');name.title=tr('试听 ')+names[r];name.disabled=missing(r)
   name.onclick=()=>hit(r,true)
   let volume=addEl(ln,'','input');volume.type='range';volume.min=0;volume.max=140;volume.disabled=missing(r);volume.value=pattern.vol[r]
-  volume.title=names[r]+' 音量 '+volume.value+'%'
-  volume.oninput=()=>{pattern.vol[r]=+volume.value;volume.title=names[r]+' 音量 '+volume.value+'%'}
+  volume.title=names[r]+tr(' 音量 ')+volume.value+'%'
+  volume.oninput=()=>{pattern.vol[r]=+volume.value;volume.title=names[r]+tr(' 音量 ')+volume.value+'%'}
   volume.onchange=()=>changed()
   if(missing(r))return
   lane.onpointerdown=ev=>{
@@ -644,7 +662,7 @@ function sourceBuffer(r){
  initAudio()
  let id=P.id,q=pads[r-3],key=JSON.stringify([id,r,q])
  if(!kit.has(key)){
-  if(r>=3&&rawDuration(r)>180)throw Error('编排切片限 3 分钟内，请先缩短选区')
+  if(r>=3&&rawDuration(r)>180)throw Error(tr('编排切片限 3 分钟内，请先缩短选区'))
   let pending=(async()=>{
    let res
    if(r<3){
@@ -700,7 +718,7 @@ async function prepareLoop(single){
  function schedule(r,e){
   if(missing(r)||(!single&&(at(e)>=measure()||!pattern.vol[r])))return
   let t=single?0:Math.round(at(e)*unit()*rate),d=duration(r,e)
-  if(d>180)throw Error('这条切片超过 3 分钟，请先缩短它')
+  if(d>180)throw Error(tr('这条切片超过 3 分钟，请先缩短它'))
   frames=Math.max(frames,t+Math.ceil(d*rate))
   events.push({r,t,d,g:e[1]*pattern.vol[r]/10000})
   if(!inputs.has(r))inputs.set(r,null)
@@ -737,7 +755,7 @@ function wav24(buf,repeats=1){
  return new Blob([a],{type:'audio/wav'})
 }
 function armed(on){
- record=on;$('arm').classList.toggle('armed',on);txt('arm',on?'● 录入中':'● 录入')
+ record=on;$('arm').classList.toggle('armed',on);label('arm',on?'● 录入中':'● 录入')
 }
 button('arm',()=>{
  armed(!record)
@@ -783,7 +801,7 @@ function stopBeat(){
  hands.clear()
  beatToken++;beatPlaying=false;clearTimeout(beatTimer)
  if(beatSource){beatSource.stop();beatSource=null}
- txt('beatplay','▶ 播放 Beat')
+ label('beatplay','▶ 播放 Beat')
  if($('needleLine'))$('needleLine').hidden=true
 }
 let clockFrame
@@ -799,7 +817,7 @@ function beatClock(){
 async function startBeat(update=false){
  if(!pattern)return
  if(!update){stop();cutSolo();beatPlaying=true;beatClock()}
- let stamp=++beatToken;txt('beatplay','■ 停止 Beat')
+ let stamp=++beatToken;label('beatplay','■ 停止 Beat')
  try{
   let buf=await renderLoop()
   if(stamp!==beatToken)return
@@ -823,7 +841,7 @@ async function downloadAudio(single){
  try{
   let name=P.title+'_'+(single?names[single.r]+'_'+Math.round(duration(single.r,single.e)*1000)+'ms':pattern.bpm+'bpm_'+pattern.bars*repeats+'bars')+'.wav'
   let buf=await renderLoop(single)
-  saveBlob(wav24(buf,repeats),name);toast('已导出 24-bit WAV · '+(buf.duration*repeats).toFixed(3)+' s')
+  saveBlob(wav24(buf,repeats),name);toast(tr('已导出 24-bit WAV · ')+(buf.duration*repeats).toFixed(3)+' s')
  }catch(e){warn(e)}finally{el.disabled=false}
 }
 button('beatout',()=>downloadAudio(null))
@@ -847,10 +865,10 @@ window.addEventListener('keydown',ev=>{
 })
 for(let id of ['when','howlong','force','bpm'])$(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 function confirmBeat(reset){
- replaceBeat=reset;txt('conftext',reset?'恢复默认节奏？':'清空节奏？');txt('confhint',reset&&P.defaults?'将恢复八个原曲切片和初始鼓点。':'会替换编排区的节奏，保留切片。');$('confirmbeat').showModal()
+ replaceBeat=reset;txt('conftext',reset?tr('恢复默认节奏？'):tr('清空节奏？'));txt('confhint',reset&&P.defaults?tr('将恢复八个原曲切片和初始鼓点。'):tr('会替换编排区的节奏，保留切片。'));$('confirmbeat').showModal()
 }
 button('drumsonly',()=>{
- replaceBeat='drums';txt('conftext','仅保留鼓点？');txt('confhint','保留底鼓、军鼓、踩镲和八个切片，清除切片行上的触发点。');$('confirmbeat').showModal()
+ replaceBeat='drums';txt('conftext',tr('仅保留鼓点？'));txt('confhint',tr('保留底鼓、军鼓、踩镲和八个切片，清除切片行上的触发点。'));$('confirmbeat').showModal()
 })
 button('resetbeat',()=>confirmBeat(true));button('clearbeat',()=>confirmBeat(false))
 button('okbeat',()=>{
@@ -866,4 +884,21 @@ button('okbeat',()=>{
 button('jump',()=>$('arranger').scrollIntoView({behavior:'smooth',block:'start'}))
 button('mark',()=>{
  stop();stopBeat();aud=['mix'];focus='mix';showAll=false;setRate(0);choose(37.20,47.66);setView(34.55,15.75)
+})
+
+button('language',async()=>{
+ const language=NeedleI18n.language==='en'?'zh':'en'
+ NeedleI18n.set(language)
+ for(const [id,args] of liveLabels)label(id,...args)
+ names=laneNames()
+ barOptions()
+ if(pattern){controls();grid()}
+ if(P&&rows.length){showMeta(P);draw()}
+ txt('notehelp',tr('点击音符试听 · 拖动框选'))
+ show('toast','')
+ window.dispatchEvent(new Event('needle-language'))
+ $('language').disabled=true
+ try{await post('language',{language})}
+ catch{toast(tr('无法保存语言偏好，下次启动时请重新选择。'))}
+ finally{$('language').disabled=false}
 })

@@ -8,7 +8,9 @@
 
 ## 先试一次
 
-启动后打开合成练习曲 *After Hours*。按数字键 **1–8** 试听，按 **A / S / D** 试打底鼓、军鼓、踩镲。点「做 Beat」播放两小节循环，选中军鼓，用方向键把它往后挪 18 毫秒。与原版来回比较，听一听同一个节奏为什么会变得更松。
+工作台首次启动时跟随浏览器语言。点顶栏的 **English** 或 **简体中文** 即可切换，重启后会记住选择。
+
+打开合成练习曲 *After Hours*。按数字键 **1–8** 试听，按 **A / S / D** 试打底鼓、军鼓、踩镲。点「做 Beat」，再点「播放 Beat」。在原始 96 BPM 示例里，选中「军鼓」轨的第一下，把下方「起点」从 625 改到 643 毫秒，按回车。点「撤销」和「重做」来回听，留意这一下军鼓和踩镲的位置变化。
 
 | 想做的事 | 在哪里操作 |
 | --- | --- |
@@ -61,6 +63,7 @@ python install_models.py
 
 - `Projects/` 保存导入副本、分轨和编排。请备份该目录。不要把本地 HTTP 服务暴露到公网。
 - `app.js`、`index.html` 和 `style.css` 实现时间轴和波形。Web Audio 用同一套渲染逻辑试听与导出。
+- `i18n.js` 提供英文界面。激活虚拟环境并安装 Chrome 和 `playwright-core` 后，运行 `node tests/language.cjs` 可在临时工程里测试语言切换及模拟 AI 回复。
 - `studio.py`、`engine.py` 和 `beat.py` 处理本机请求、声部分析和鼓声合成。
 - `assistant.py`、`assistant.js` 和 `arranger.js` 负责模型调用、预览和操作校验。可用 Node.js 运行 `node tests/arranger.cjs`。
 - `docs/` 为独立的 GitHub Pages 介绍页。试玩只合成声音，不连接本机服务。

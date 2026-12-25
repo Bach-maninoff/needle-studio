@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Needle · 采样台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div class="brand"><svg width="37" height="30" viewBox="0 0 37 30"><path d="M2 17V13M8 22V8M14 28V2M20 22V8M26 25V5M32 18V12" stroke="currentColor" stroke-width="4"/></svg>NEEDLE</div><small class="sub">采样工作台</small><div class="spacer"></div><span id="status">本机运行</span><button id="assist" class="assist">✦ AI 编曲</button><button id="help" title="操作说明">?</button><button id="quit" title="关闭本地服务">退出</button><button id="open" class="action">＋ 导入音频</button><input id="file" type="file" accept="audio/*,.aiff,.aif,.wav,.flac,.m4a,.mp3,.ogg" hidden></header>
+<header><div class="brand"><svg width="37" height="30" viewBox="0 0 37 30"><path d="M2 17V13M8 22V8M14 28V2M20 22V8M26 25V5M32 18V12" stroke="currentColor" stroke-width="4"/></svg>NEEDLE</div><small class="sub">采样工作台</small><div class="spacer"></div><span id="status">本机运行</span><button id="assist" class="assist">✦ AI 编曲</button><button type="button" id="language" lang="en">English</button><button id="help" title="操作说明">?</button><button id="quit" title="关闭本地服务">退出</button><button id="open" class="action">＋ 导入音频</button><input id="file" type="file" accept="audio/*,.aiff,.aif,.wav,.flac,.m4a,.mp3,.ogg" hidden></header>
 <main>
 <section class="title"><div class="disc"><span></span></div><div class="name"><div><h1 id="title">准备素材…</h1><button aria-label="切换音频" id="choose">⌄</button></div><div class="meta" id="meta"></div></div>
 <div class="spacer"></div><div class="tools"><button id="mark" hidden>定位采样段</button><button id="split">分离六轨</button><button id="jump">做 Beat ↓</button><button id="midi">导出 MIDI</button><button class="action" id="wav">↓ 导出 WAV</button></div></section>
@@ -21,7 +21,7 @@
 <div class="roll"><canvas id="keys"></canvas><div id="noteswrap"><canvas id="notes"></canvas><div id="cursor2"></div></div></div>
 <div class="panelhead"><h2>切片</h2><span>按 1 – 8 试听 · Shift 点击替换 · 右键清除</span><div class="spacer"></div><button id="chop">将选区等分为 8 片</button></div><div id="pads"></div>
 <div class="panelhead" id="arranger"><h2>Beat 编排</h2><button id="assist2" class="assist">✦ AI</button><span id="saveState">自由时间轴</span><div class="spacer"></div>
-<button id="undo" title="撤销 ⌘Z">↶ 撤销</button><button id="redo" title="重做 ⇧⌘Z">↷</button><button id="resetbeat">恢复示例</button><button id="drumsonly">仅留鼓组</button><button id="clearbeat">清空节奏</button>
+<button id="undo" title="撤销 ⌘Z">↶ 撤销</button><button id="redo" title="重做 ⇧⌘Z">↷ 重做</button><button id="resetbeat">恢复示例</button><button id="drumsonly">仅留鼓组</button><button id="clearbeat">清空节奏</button>
 <select id="bars" aria-label="导出循环次数"><option value="1">导出 1 遍</option><option value="2">导出 2 遍</option><option value="4">导出 4 遍</option><option value="8">导出 8 遍</option></select><button class="tinted" id="beatout">↓ 导出 Beat</button></div>
 <section class="rack sequencer">
 <div class="seqtools"><button class="action" id="beatplay">▶ 播放 Beat</button><button id="arm" title="按 1–8 录入切片，A / S / D 录入鼓组">● 录入</button>
@@ -68,4 +68,4 @@
 <div id="aiReply" role="status"></div><ul id="aiLog"></ul>
 <div id="aiActions" hidden><button id="auditionAI">▶ 试听方案</button><button class="action" id="applyAI">应用到时间轴</button></div>
 </dialog>
-<script src="app.js"></script><script src="arranger.js"></script><script src="assistant.js"></script></body></html>
+<script src="i18n.js"></script><script src="app.js"></script><script src="arranger.js"></script><script src="assistant.js"></script></body></html>

@@ -86,9 +86,15 @@ class API(BaseHTTPRequestHandler):
   url=urlsplit(self.path);key=url.path.strip('/');q=parse_qs(url.query)
   if key=='ping':last=time.monotonic();return self.send(True)
   if not post:
-   if key in ['','app.js','assistant.js','arranger.js','style.css','index.html']:
+   if key in ['','i18n.js','app.js','assistant.js','arranger.js','style.css','index.html']:
     name=key or 'index.html';last=time.monotonic()
-    return self.send((ROOT/name).read_bytes(),{'.html':'text/html; charset=UTF-8','.js':'text/javascript; charset=UTF-8','.css':'text/css; charset=UTF-8'}[Path(name).suffix])
+    data=(ROOT/name).read_bytes()
+    if name=='index.html':
+     # The launcher uses a new port each time, so browser storage is not shared.
+     lang=read(LIB/'.language.json')
+     if lang in ('en','zh'):
+      data=data.replace(b'<html ',b'<html data-language="'+lang.encode()+b'" ',1)
+    return self.send(data,{'.html':'text/html; charset=UTF-8','.js':'text/javascript; charset=UTF-8','.css':'text/css; charset=UTF-8'}[Path(name).suffix])
    if key=='library':
     return self.send([meta(p) for p in sorted(LIB.iterdir(),key=lambda d:d.stat().st_mtime,reverse=True) if (p/'meta.json').exists()])
    if key=='project':return self.send(report(project(q['id'][0])))
@@ -118,6 +124,10 @@ class API(BaseHTTPRequestHandler):
    finally:tmp.unlink(missing_ok=True)
   if n>64000:raise ValueError('请求过大')
   args=json.loads(self.rfile.read(n))
+  if key=='language':
+   if args.get('language') not in ('zh','en'):raise ValueError('请求无效')
+   write(LIB/'.language.json',args['language'])
+   return self.send(True)
   if key=='assist':
    last=time.monotonic()
    return self.send(propose(args))
